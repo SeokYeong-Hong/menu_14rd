@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.widget.Button
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.Toast
@@ -60,10 +61,24 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
     var question = 0
     var select: Int = 0
 
+    // 이전 문제 저장
+    var previousA = -1
+    var previousResult = -1
+    var previousOperator = ""
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         setContentView(R.layout.activity_main)
+
+        // RESET 버튼 연결
+        val buttonReset: Button =
+            findViewById(R.id.buttonReset)
+
+        // RESET 버튼 클릭 시 새로운 문제 생성
+        buttonReset.setOnClickListener {
+            Calulate(operator)
+        }
 
         // 초기 연산자는 더하기
         Calulate("+")
@@ -75,56 +90,91 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
         // 현재 선택한 연산자 저장
         this.operator = operator
 
-        var partA = (Math.random() * 9).roundToInt()
-        var partB = (Math.random() * 9).roundToInt()
+        var partA: Int
+        var partB: Int
+        var result: Int
 
         ivObjOp = findViewById(R.id.imageViewOp)
 
-        var result = 0
+        // 이전과 동일한 문제가 나오지 않도록 반복
+        do {
 
-        // 연산자에 따른 계산
-        when (operator) {
+            partA = (Math.random() * 9).roundToInt()
+            partB = (Math.random() * 9).roundToInt()
 
-            "+" -> {
-                result = partA + partB
-                ivObjOp.setImageResource(R.drawable.op1)
-            }
+            result = 0
 
-            "-" -> {
-                result = partA - partB
-                ivObjOp.setImageResource(R.drawable.op2)
-            }
+            // 연산자에 따른 계산
+            when (operator) {
 
-            "*" -> {
-                if (partA == 0) {
-                    partA = 1
+                "+" -> {
+                    result = partA + partB
+
+                    ivObjOp.setImageResource(
+                        R.drawable.op1
+                    )
                 }
 
-                result = partA * partB
-                ivObjOp.setImageResource(R.drawable.op3)
+                "-" -> {
+                    result = partA - partB
+
+                    ivObjOp.setImageResource(
+                        R.drawable.op2
+                    )
+                }
+
+                "*" -> {
+
+                    // 모든 선택지가 정답인 경우 방지
+                    if (partA == 0) {
+                        partA = 1
+                    }
+
+                    result = partA * partB
+
+                    ivObjOp.setImageResource(
+                        R.drawable.op3
+                    )
+                }
+
+                "%" -> {
+
+                    // 0으로 나누는 경우 방지
+                    if (partA == 0) {
+                        partA = 1
+                    }
+
+                    if (partB == 0) {
+                        partB = 1
+                    }
+
+                    // 숫자 교환
+                    if (partA < partB) {
+
+                        val swap = partA
+
+                        partA = partB
+                        partB = swap
+                    }
+
+                    result = partA % partB
+
+                    ivObjOp.setImageResource(
+                        R.drawable.op4
+                    )
+                }
             }
 
-            "%" -> {
+        } while (
+            partA == previousA &&
+            result == previousResult &&
+            operator == previousOperator
+        )
 
-                if (partA == 0) {
-                    partA = 1
-                }
-
-                if (partB == 0) {
-                    partB = 1
-                }
-
-                if (partA < partB) {
-                    val swap = partA
-                    partA = partB
-                    partB = swap
-                }
-
-                result = partA % partB
-
-                ivObjOp.setImageResource(R.drawable.op4)
-            }
-        }
+        // 현재 문제 저장
+        previousA = partA
+        previousResult = result
+        previousOperator = operator
 
         // 정답 저장
         question = partB
@@ -149,9 +199,14 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
 
         // 이미지 뷰 연결
         ivObjA = findViewById(R.id.imageViewA)
+
         ivObjB = findViewById(R.id.imageViewB)
-        ivObjResult0 = findViewById(R.id.imageViewResult0)
-        ivObjResult = findViewById(R.id.imageViewResult)
+
+        ivObjResult0 =
+            findViewById(R.id.imageViewResult0)
+
+        ivObjResult =
+            findViewById(R.id.imageViewResult)
 
         // 첫 번째 숫자 이미지 설정
         ivObjA.setImageResource(number[partA])
@@ -164,7 +219,9 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
 
         if (result < 0) {
 
-            ivObjResult0.setImageResource(R.drawable.op2)
+            ivObjResult0.setImageResource(
+                R.drawable.op2
+            )
 
         } else if (result < 10) {
 
@@ -172,7 +229,9 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
 
         } else {
 
-            ivObjResult0.setImageResource(number[result / 10])
+            ivObjResult0.setImageResource(
+                number[result / 10]
+            )
         }
 
         // 결과 일의 자리 표시
@@ -184,7 +243,9 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
 
         } else {
 
-            ivObjResult.setImageResource(number[result % 10])
+            ivObjResult.setImageResource(
+                number[result % 10]
+            )
         }
 
         // 정답 버튼 위치 무작위 설정
@@ -216,7 +277,9 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
 
         // 클릭 리스너 설정
         btnObjChoice[index]?.setOnClickListener(this)
+
         btnObjChoice[index2]?.setOnClickListener(this)
+
         btnObjChoice[index3]?.setOnClickListener(this)
 
         // 버튼 이미지 설정
@@ -233,7 +296,7 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
         )
     }
 
-    // 버튼 클릭 시 정답 확인
+    // 숫자 버튼 클릭 시 정답 확인
     override fun onClick(view: View) {
 
         if (view.id == buttonChoice[select]) {
@@ -266,7 +329,9 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
     }
 
     // 옵션 메뉴 항목 선택 처리
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+    override fun onOptionsItemSelected(
+        item: MenuItem
+    ): Boolean {
 
         when (item.itemId) {
 
